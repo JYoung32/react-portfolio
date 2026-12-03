@@ -103,7 +103,7 @@ docs/                     architecture and how-to guides
 
 ## Deployment
 
-Vercel builds every push. `master` deploys to production; other branches get preview URLs. Vercel detects Vite automatically (build: `npm run build`, output: `dist`), and files in `api/` become serverless functions.
+Vercel builds every push. `master` deploys to production; other branches get preview URLs. `vercel.json` pins the framework to Vite (build: `npm run build`, output: `dist`) so Vercel never falls back to the old Create React App settings, and files in `api/` become serverless functions.
 
 ## Testing
 
