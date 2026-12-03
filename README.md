@@ -1,68 +1,110 @@
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# Joseph Young — Portfolio (v2)
 
-## Available Scripts
+A single-page portfolio built with React, TypeScript, and Vite, deployed on Vercel. Projects and sections are modular: adding one means adding a file, not editing components.
 
-In the project directory, you can run:
+> **Status:** MVP in development on the `v2` branch. The original 2020 site (Create React App) is preserved in `master`'s history.
 
-### `npm start`
+## Features
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- Hero, Skills, Projects, and Contact sections on one scrolling page
+- Projects loaded from typed content files, with category filter and "show all"
+- Light/dark theme: follows the OS setting, remembers a manual choice
+- Contact form backed by a Vercel serverless function (`/api/contact`) that sends email through Resend
+- Resume download
+- Responsive, keyboard accessible, respects reduced-motion settings
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+## Tech stack
 
-### `npm test`
+| Area | Choice |
+|---|---|
+| UI | React 19, TypeScript (strict), CSS Modules + CSS variables |
+| Build | Vite |
+| Fonts | IBM Plex Sans / IBM Plex Mono (self-hosted via `@fontsource`) |
+| API | Vercel Functions (Web-standard `Request`/`Response`) |
+| Email | Resend REST API (swappable, see `api/_lib/email.ts`) |
+| Lint | oxlint |
 
-Launches the test runner in the interactive watch mode.<br />
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Getting started
 
-### `npm run build`
+Requires Node.js 20.19+ (22 LTS recommended).
 
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install
+npm run dev        # site at http://localhost:5173 (no /api, see below)
+```
 
-The build is minified and the filenames include the hashes.<br />
-Your app is ready to be deployed!
+### Running the contact form locally
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+`npm run dev` serves the front end only, so the form shows an error when submitted. To run the API too:
 
-### `npm run eject`
+```bash
+npm i -g vercel
+cp .env.example .env.local   # fill in RESEND_API_KEY
+vercel dev                   # site + /api at http://localhost:3000
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## Scripts
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Type-check everything, then build to `dist/` |
+| `npm run typecheck` | Type-check the app, config, and API without building |
+| `npm run lint` | Lint with oxlint |
+| `npm run preview` | Serve the production build locally |
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+## Environment variables
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+Set in Vercel → Project → Settings → Environment Variables (and in `.env.local` for `vercel dev`). Never commit real values.
 
-## Learn More
+| Name | Purpose |
+|---|---|
+| `RESEND_API_KEY` | API key from resend.com |
+| `CONTACT_TO_EMAIL` | Where contact messages are delivered |
+| `CONTACT_FROM_EMAIL` | Sender address. Use `onboarding@resend.dev` until a domain is verified in Resend |
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+If any are missing, the form tells visitors to email directly instead of failing silently.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Project structure
 
-### Code Splitting
+```
+api/
+  contact.ts              POST /api/contact (wires real dependencies)
+  _lib/                   not deployed as endpoints
+    contactHandler.ts     request handling, testable with fake dependencies
+    email.ts              EmailProvider interface + Resend implementation
+    rateLimit.ts          in-memory per-visitor rate limiter
+src/
+  config/site.config.ts   section registry (order, nav, on/off)
+  content/                all site text and data
+    profile.ts            name, title, intro, links, resume, headshot
+    skills.ts             skill groups
+    projects/*.ts         one file per project
+    loadProjects.ts       collects project files automatically
+  lib/                    pure logic (no React)
+    contact.ts            validation shared by form and API
+    contactClient.ts      form → API request
+    projects.ts           sort, filter, content checks
+  hooks/                  useTheme, useActiveSection
+  components/             shared UI (Navbar, ThemeToggle, TagList, ...)
+  sections/               one folder per page section
+  styles/                 tokens.css (design tokens), global.css
+  types/                  shared TypeScript types
+public/                   static files (images, resume.pdf, favicon)
+docs/                     architecture and how-to guides
+```
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/code-splitting
+## Documentation
 
-### Analyzing the Bundle Size
+- [Architecture](docs/architecture.md): how the pieces fit and why
+- [Adding a project](docs/adding-a-project.md)
+- [Adding a section](docs/adding-a-section.md)
+- [Changelog](CHANGELOG.md)
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size
+## Deployment
 
-### Making a Progressive Web App
+Vercel builds every push. `master` deploys to production; other branches get preview URLs. Vercel detects Vite automatically (build: `npm run build`, output: `dist`), and files in `api/` become serverless functions.
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app
+## Testing
 
-### Advanced Configuration
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/advanced-configuration
-
-### Deployment
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/deployment
-
-### `npm run build` fails to minify
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
+A test suite (Vitest, React Testing Library, Playwright, axe) is planned for after the MVP is finalized. The logic is already split into pure functions (`src/lib`, `api/_lib`) so it can be tested without a browser or real email.
